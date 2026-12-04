@@ -1,0 +1,36 @@
+# Check every link of the published site, and keep the report as an artifact.
+# A link elsewhere on the web can break without any change here, hence the weekly run.
+name: Check links
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # every Monday at 06:00 UTC
+  workflow_run:
+    workflows: ["Deploy to Github pages"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lychee
+        run: |
+          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin lychee
+          lychee --version
+
+      - name: Check links
+        run: python3 scripts/check-links.py --out broken-links.md
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: broken-links
+          path: broken-links.md
+
+      - name: Show the report
+        if: always()
+        run: cat broken-links.md >> "$GITHUB_STEP_SUMMARY"

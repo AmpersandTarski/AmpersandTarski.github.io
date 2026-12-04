@@ -1,0 +1,19 @@
+# Settings for scripts/check-links.py, which runs lychee over every page of the site.
+max_concurrency = 16
+timeout = 20
+max_retries = 2
+include_fragments = "anchor-only"
+# A redirect is fine; the target is what counts.
+max_redirects = 10
+
+# Addresses in the documentation that are examples for the reader's own machine,
+# not links to follow.
+exclude = [
+  '^https?://localhost',
+  '^https?://127\.0\.0\.1',
+  '^https?://localhost\.',
+  '^https?://0\.0\.0\.0',
+  '^https?://.*\.local(:|/|$)',
+  # The search page builds its links in the browser.
+  '^https://ampersandtarski\.github\.io/search',
+]
