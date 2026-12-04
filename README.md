@@ -103,6 +103,27 @@ docker compose up -d --build
 - ✅ Internal links and cross-references (`onBrokenLinks: 'throw'`)
 - ✅ MDX syntax validity of all `.md` files
 
+`scripts/build-local.sh AMPERSAND_DOCS PROTOTYPE_DOCS RAP_DOCS` does the copying, the build and the start in one command.
+
+### Checking every link, external ones included
+
+Docusaurus checks only the links between pages.
+`scripts/check-links.py` checks every link on every page, external links and anchors included,
+and names for each failing link the source file and line in the repository it comes from.
+It needs [lychee](https://lychee.cli.rs) (`brew install lychee`) and takes about two minutes.
+
+```bash
+scripts/check-links.py                                   # the published site, sources downloaded from GitHub
+scripts/check-links.py --site http://localhost:8081 \
+  --source ampersand=~/git/Ampersand/docs \
+  --source prototype=~/git/PrototypeFramework/docs \
+  --source rap=~/git/RAP/docs --source site=ampersand-docs   # a local build, before you push
+```
+
+The report (`broken-links.md`) sorts the failures into broken targets, missing anchors, unreachable hosts,
+and servers that refuse robots (401, 403, 429); the last group usually works in a browser and does not fail the run.
+The workflow *Check links* runs the script every Monday and after every deployment, and keeps the report as an artifact.
+
 ## Production Deployment
 
 ### Automated deployment
