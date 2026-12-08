@@ -2,6 +2,6 @@ services:
   docusaurus:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.localtest
     ports:
-      - 80:80
+      - 8081:80
